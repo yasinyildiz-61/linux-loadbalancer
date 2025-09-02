@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Balancer Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-up {
+            background-color: #27ae60;
+        }
+
+        .status-down {
+            background-color: #e74c3c;
+        }
+
+        .status-warning {
+            background-color: #f39c12;
+        }
+
+        .status-unknown {
+            background-color: #95a5a6;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .chart {
+            width: 100%;
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .refresh-button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .refresh-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .refresh-button:active {
+            transform: translateY(0);
+        }
+
+        .server-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .server-list h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .server-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .server-info {
+            flex: 1;
+        }
+
+        .server-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .server-details {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .server-status {
+            text-align: right;
+        }
+
+        .timestamp {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Load Balancer Monitoring Dashboard</h1>
+            <p>Real-time monitoring and statistics for HAProxy and Keepalived</p>
+        </div>
+
+        <button class="refresh-button" onclick="refreshData()">
+            🔄 Refresh Data
+        </button>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>🔄 HAProxy Status</h3>
+                <div class="metric">
+                    <span class="metric-label">Service Status</span>
+                    <span class="metric-value" id="haproxy-status">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Configuration</span>
+                    <span class="metric-value" id="haproxy-config">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Active Connections</span>
+                    <span class="metric-value" id="haproxy-connections">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Requests</span>
+                    <span class="metric-value" id="haproxy-requests">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <h3>🔄 Keepalived Status</h3>
+                <div class="metric">
+                    <span class="metric-label">Service Status</span>
+                    <span class="metric-value" id="keepalived-status">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">VRRP State</span>
+                    <span class="metric-value" id="vrrp-state">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Virtual IPs</span>
+                    <span class="metric-value" id="virtual-ips">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Priority</span>
+                    <span class="metric-value" id="vrrp-priority">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <h3>💻 System Resources</h3>
+                <div class="metric">
+                    <span class="metric-label">CPU Usage</span>
+                    <span class="metric-value" id="cpu-usage">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Memory Usage</span>
+                    <span class="metric-value" id="memory-usage">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Disk Usage</span>
+                    <span class="metric-value" id="disk-usage">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Load Average</span>
+                    <span class="metric-value" id="load-average">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <h3>🌐 Network Status</h3>
+                <div class="metric">
+                    <span class="metric-label">Network Interface</span>
+                    <span class="metric-value" id="network-interface">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Gateway Status</span>
+                    <span class="metric-value" id="gateway-status">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">DNS Resolution</span>
+                    <span class="metric-value" id="dns-status">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Active Ports</span>
+                    <span class="metric-value" id="active-ports">
+                        <span class="loading"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>📊 Backend Server Status</h3>
+            <div class="chart" id="backend-chart">
+                Loading backend server information...
+            </div>
+        </div>
+
+        <div class="server-list">
+            <h3>🖥️ Backend Servers</h3>
+            <div id="server-list">
+                <div class="server-item">
+                    <div class="server-info">
+                        <div class="server-name">Loading...</div>
+                        <div class="server-details">Please wait...</div>
+                    </div>
+                    <div class="server-status">
+                        <span class="status-indicator status-unknown"></span>
+                        Unknown
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="timestamp" id="last-update">
+            Last updated: Never
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const config = {
+            haproxySocket: '/run/haproxy/admin.sock',
+            statsUrl: '/stats',
+            refreshInterval: 30000, // 30 seconds
+            apiEndpoints: {
+                haproxy: '/api/haproxy',
+                keepalived: '/api/keepalived',
+                system: '/api/system',
+                network: '/api/network'
+            }
+        };
+
+        // State management
+        let currentData = {};
+        let refreshTimer = null;
+
+        // Utility functions
+        function updateElement(id, content, className = '') {
+            const element = document.getElementById(id);
+            if (element) {
+                element.innerHTML = content;
+                if (className) {
+                    element.className = className;
+                }
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatPercentage(value) {
+            return value + '%';
+        }
+
+        function getStatusClass(status) {
+            if (status.toLowerCase().includes('up') || status.toLowerCase().includes('running')) {
+                return 'status-up';
+            } else if (status.toLowerCase().includes('down') || status.toLowerCase().includes('stopped')) {
+                return 'status-down';
+            } else if (status.toLowerCase().includes('warning')) {
+                return 'status-warning';
+            }
+            return 'status-unknown';
+        }
+
+        // Data fetching functions
+        async function fetchHaproxyStatus() {
+            try {
+                // Simulate API call - replace with actual endpoint
+                const response = await fetch('/api/haproxy/status');
+                const data = await response.json();
+                
+                updateElement('haproxy-status', data.serviceStatus, getStatusClass(data.serviceStatus));
+                updateElement('haproxy-config', data.configStatus);
+                updateElement('haproxy-connections', data.activeConnections);
+                updateElement('haproxy-requests', data.totalRequests);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching HAProxy status:', error);
+                updateElement('haproxy-status', 'Error', 'status-down');
+                return null;
+            }
+        }
+
+        async function fetchKeepalivedStatus() {
+            try {
+                // Simulate API call - replace with actual endpoint
+                const response = await fetch('/api/keepalived/status');
+                const data = await response.json();
+                
+                updateElement('keepalived-status', data.serviceStatus, getStatusClass(data.serviceStatus));
+                updateElement('vrrp-state', data.vrrpState);
+                updateElement('virtual-ips', data.virtualIPs.join(', '));
+                updateElement('vrrp-priority', data.priority);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching Keepalived status:', error);
+                updateElement('keepalived-status', 'Error', 'status-down');
+                return null;
+            }
+        }
+
+        async function fetchSystemResources() {
+            try {
+                // Simulate API call - replace with actual endpoint
+                const response = await fetch('/api/system/resources');
+                const data = await response.json();
+                
+                updateElement('cpu-usage', formatPercentage(data.cpuUsage));
+                updateElement('memory-usage', formatPercentage(data.memoryUsage));
+                updateElement('disk-usage', formatPercentage(data.diskUsage));
+                updateElement('load-average', data.loadAverage);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching system resources:', error);
+                return null;
+            }
+        }
+
+        async function fetchNetworkStatus() {
+            try {
+                // Simulate API call - replace with actual endpoint
+                const response = await fetch('/api/network/status');
+                const data = await response.json();
+                
+                updateElement('network-interface', data.interface);
+                updateElement('gateway-status', data.gatewayStatus, getStatusClass(data.gatewayStatus));
+                updateElement('dns-status', data.dnsStatus, getStatusClass(data.dnsStatus));
+                updateElement('active-ports', data.activePorts);
+                
+                return null;
+            } catch (error) {
+                console.error('Error fetching network status:', error);
+                return null;
+            }
+        }
+
+        async function fetchBackendServers() {
+            try {
+                // Simulate API call - replace with actual endpoint
+                const response = await fetch('/api/haproxy/backends');
+                const data = await response.json();
+                
+                updateBackendChart(data);
+                updateServerList(data.servers);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching backend servers:', error);
+                return null;
+            }
+        }
+
+        // UI update functions
+        function updateBackendChart(data) {
+            const chartElement = document.getElementById('backend-chart');
+            
+            if (!data || !data.servers) {
+                chartElement.innerHTML = 'No backend server data available';
+                return;
+            }
+
+            const totalServers = data.servers.length;
+            const healthyServers = data.servers.filter(s => s.status === 'UP').length;
+            const unhealthyServers = totalServers - healthyServers;
+
+            chartElement.innerHTML = `
+                <div style="display: flex; justify-content: space-around; align-items: center; height: 100%;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #27ae60;">${healthyServers}</div>
+                        <div style="color: #7f8c8d;">Healthy</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #e74c3c;">${unhealthyServers}</div>
+                        <div style="color: #7f8c8d;">Unhealthy</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #3498db;">${totalServers}</div>
+                        <div style="color: #7f8c8d;">Total</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateServerList(servers) {
+            const serverListElement = document.getElementById('server-list');
+            
+            if (!servers || servers.length === 0) {
+                serverListElement.innerHTML = '<div class="server-item">No backend servers found</div>';
+                return;
+            }
+
+            const serverHTML = servers.map(server => `
+                <div class="server-item">
+                    <div class="server-info">
+                        <div class="server-name">${server.name}</div>
+                        <div class="server-details">${server.address}:${server.port} | Weight: ${server.weight}</div>
+                    </div>
+                    <div class="server-status">
+                        <span class="status-indicator ${getStatusClass(server.status)}"></span>
+                        ${server.status}
+                    </div>
+                </div>
+            `).join('');
+
+            serverListElement.innerHTML = serverHTML;
+        }
+
+        // Main refresh function
+        async function refreshData() {
+            try {
+                // Fetch all data in parallel
+                const [haproxyData, keepalivedData, systemData, networkData, backendData] = await Promise.all([
+                    fetchHaproxyStatus(),
+                    fetchKeepalivedStatus(),
+                    fetchSystemResources(),
+                    fetchNetworkStatus(),
+                    fetchBackendServers()
+                ]);
+
+                // Store current data
+                currentData = {
+                    haproxy: haproxyData,
+                    keepalived: keepalivedData,
+                    system: systemData,
+                    network: networkData,
+                    backend: backendData
+                };
+
+                // Update timestamp
+                updateElement('last-update', `Last updated: ${new Date().toLocaleString()}`);
+
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+            }
+        }
+
+        // Auto-refresh setup
+        function startAutoRefresh() {
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+            
+            refreshTimer = setInterval(refreshData, config.refreshInterval);
+        }
+
+        function stopAutoRefresh() {
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+                refreshTimer = null;
+            }
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            console.log('Initializing Load Balancer Dashboard...');
+            
+            // Initial data load
+            refreshData();
+            
+            // Start auto-refresh
+            startAutoRefresh();
+            
+            // Setup event listeners
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stopAutoRefresh();
+                } else {
+                    startAutoRefresh();
+                }
+            });
+        }
+
+        // Manual refresh function
+        function refreshData() {
+            // Simulate data for demo purposes
+            setTimeout(() => {
+                updateElement('haproxy-status', 'Running', 'status-up');
+                updateElement('haproxy-config', 'Valid');
+                updateElement('haproxy-connections', '42');
+                updateElement('haproxy-requests', '1,234');
+
+                updateElement('keepalived-status', 'Running', 'status-up');
+                updateElement('vrrp-state', 'MASTER');
+                updateElement('virtual-ips', '192.168.1.100, 192.168.1.101');
+                updateElement('vrrp-priority', '100');
+
+                updateElement('cpu-usage', '15%');
+                updateElement('memory-usage', '45%');
+                updateElement('disk-usage', '32%');
+                updateElement('load-average', '0.5');
+
+                updateElement('network-interface', 'eth0');
+                updateElement('gateway-status', 'Reachable', 'status-up');
+                updateElement('dns-status', 'Working', 'status-up');
+                updateElement('active-ports', '80, 443, 8080');
+
+                // Update backend chart
+                updateBackendChart({
+                    servers: [
+                        { name: 'web1', address: '192.168.1.10', port: 80, weight: 100, status: 'UP' },
+                        { name: 'web2', address: '192.168.1.11', port: 80, weight: 100, status: 'UP' },
+                        { name: 'web3', address: '192.168.1.12', port: 80, weight: 100, status: 'DOWN' }
+                    ]
+                });
+
+                // Update server list
+                updateServerList([
+                    { name: 'web1', address: '192.168.1.10', port: 80, weight: 100, status: 'UP' },
+                    { name: 'web2', address: '192.168.1.11', port: 80, weight: 100, status: 'UP' },
+                    { name: 'web3', address: '192.168.1.12', port: 80, weight: 100, status: 'DOWN' }
+                ]);
+
+                updateElement('last-update', `Last updated: ${new Date().toLocaleString()}`);
+            }, 1000);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html> 

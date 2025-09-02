@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Server 2 - Load Balancer Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        .server-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            background: #27ae60;
+        }
+        .timestamp {
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Web Server 2</h1>
+        
+        <div class="server-info">
+            <h3>Server Information</h3>
+            <p><strong>Server Name:</strong> web2</p>
+            <p><strong>Hostname:</strong> web2</p>
+            <p><strong>IP Address:</strong> 172.20.0.12</p>
+            <p><strong>Status:</strong> <span class="status">ONLINE</span></p>
+        </div>
+        
+        <div class="server-info">
+            <h3>Load Balancer Test</h3>
+            <p>This is Web Server 2 serving content through the load balancer.</p>
+            <p>If you see this page, the load balancer is working correctly!</p>
+        </div>
+        
+        <div class="server-info">
+            <h3>Test Links</h3>
+            <p><a href="/health" style="color: #fff;">Health Check</a></p>
+            <p><a href="/status" style="color: #fff;">Server Status</a></p>
+            <p><a href="/api/test" style="color: #fff;">API Test</a></p>
+        </div>
+        
+        <div class="timestamp">
+            Page loaded at: <span id="timestamp"></span>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html> 

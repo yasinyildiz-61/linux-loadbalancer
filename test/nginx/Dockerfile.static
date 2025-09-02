@@ -1,0 +1,11 @@
+FROM nginx:alpine
+
+# Copy configuration and static content files
+COPY static.conf /etc/nginx/conf.d/default.conf
+COPY ../static /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"] 

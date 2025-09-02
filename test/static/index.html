@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Content Server - Load Balancer Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        .content-section {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .file-list {
+            list-style: none;
+            padding: 0;
+        }
+        .file-list li {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .file-list a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .file-list a:hover {
+            text-decoration: underline;
+        }
+        .timestamp {
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📁 Static Content Server</h1>
+        
+        <div class="content-section">
+            <h3>Server Information</h3>
+            <p><strong>Server Name:</strong> static1</p>
+            <p><strong>Hostname:</strong> static1</p>
+            <p><strong>IP Address:</strong> 172.20.0.31</p>
+            <p><strong>Purpose:</strong> Static file serving</p>
+        </div>
+        
+        <div class="content-section">
+            <h3>Available Static Files</h3>
+            <ul class="file-list">
+                <li><a href="style.css">style.css</a> - CSS stylesheet</li>
+                <li><a href="script.js">script.js</a> - JavaScript file</li>
+                <li><a href="image.png">image.png</a> - Sample image</li>
+                <li><a href="document.pdf">document.pdf</a> - Sample PDF</li>
+                <li><a href="data.json">data.json</a> - JSON data file</li>
+            </ul>
+        </div>
+        
+        <div class="content-section">
+            <h3>Load Balancer Test</h3>
+            <p>This is the static content server serving files through the load balancer.</p>
+            <p>Static files are cached for better performance and served efficiently.</p>
+        </div>
+        
+        <div class="content-section">
+            <h3>Test Links</h3>
+            <p><a href="/health" style="color: #fff;">Health Check</a></p>
+            <p><a href="/status" style="color: #fff;">Server Status</a></p>
+            <p><a href="style.css" style="color: #fff;">CSS File</a></p>
+            <p><a href="script.js" style="color: #fff;">JavaScript File</a></p>
+        </div>
+        
+        <div class="timestamp">
+            Page loaded at: <span id="timestamp"></span>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html> 

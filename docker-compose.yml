@@ -1,0 +1,198 @@
+services:
+  # Load Balancer
+  loadbalancer:
+    build: .
+    container_name: loadbalancer
+    hostname: loadbalancer
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+      - "8081:8081"
+    volumes:
+      - ./config:/opt/loadbalancer/config:ro
+      - ./scripts:/opt/loadbalancer/scripts:ro
+      - ./monitoring:/opt/loadbalancer/monitoring:ro
+      - ./docs:/opt/loadbalancer/docs:ro
+      - haproxy_logs:/var/log/haproxy
+      - haproxy_data:/var/lib/haproxy
+    environment:
+      - VIRTUAL_IP=172.20.0.100
+      - INTERFACE=eth0
+      - PRIORITY=100
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.10
+    depends_on:
+      - web1
+      - web2
+      - web3
+      - api1
+      - api2
+      - static1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/opt/health-check.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Backend Web Server 1
+  web1:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: web1
+    container_name: web1
+    hostname: web1
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.11
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Backend Web Server 2
+  web2:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: web2
+    container_name: web2
+    hostname: web2
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.12
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Backend Web Server 3
+  web3:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: web3
+    container_name: web3
+    hostname: web3
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.13
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Server 1
+  api1:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: api1
+    container_name: api1
+    hostname: api1
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.21
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Server 2
+  api2:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: api2
+    container_name: api2
+    hostname: api2
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.22
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Static Content Server
+  static1:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: static1
+    container_name: static1
+    hostname: static1
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.31
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Monitoring Dashboard
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.services
+      target: dashboard
+    container_name: dashboard
+    hostname: dashboard
+    ports:
+      - "8082:80"
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.40
+    restart: unless-stopped
+
+  # Test Client
+  test-client:
+    image: alpine:latest
+    container_name: test-client
+    hostname: test-client
+    volumes:
+      - ./test/scripts:/scripts:ro
+    command: >
+      sh -c "apk add --no-cache curl wget bc && 
+             sleep 60 && 
+             /scripts/test-loadbalancer.sh --all"
+    networks:
+      loadbalancer_net:
+        ipv4_address: 172.20.0.50
+    depends_on:
+      - loadbalancer
+      - web1
+      - web2
+      - web3
+      - api1
+      - api2
+      - static1
+    restart: "no"
+
+volumes:
+  haproxy_logs:
+  haproxy_data:
+
+networks:
+  loadbalancer_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1 

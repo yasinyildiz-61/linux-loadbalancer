@@ -1,0 +1,31 @@
+services:
+  # Load Balancer with development settings
+  loadbalancer:
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=debug
+    volumes:
+      - ./logs:/var/log/haproxy
+      - ./config:/opt/loadbalancer/config:rw
+
+  # Test client with development settings
+  test-client:
+    environment:
+      - DEBUG=true
+    volumes:
+      - ./test/scripts:/scripts:rw
+      - ./logs:/logs:rw
+
+volumes:
+  haproxy_logs:
+    driver: local
+  haproxy_data:
+    driver: local
+
+networks:
+  loadbalancer_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1 

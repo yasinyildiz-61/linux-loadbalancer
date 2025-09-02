@@ -1,0 +1,74 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+DOCKER_TESTING.md
+docs/
+
+# Docker files
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+/temp/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Node modules (if any)
+node_modules/
+npm-debug.log*
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Test reports
+test_report_*.txt
+loadbalancer_test_report_*.txt
+
+# SSL certificates (for security)
+*.pem
+*.key
+*.crt
+*.csr
+ssl/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Build artifacts
+build/
+dist/
+*.tar.gz
+*.zip 

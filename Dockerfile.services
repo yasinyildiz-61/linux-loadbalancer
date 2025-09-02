@@ -1,0 +1,67 @@
+# Multi-stage Dockerfile for all backend services
+FROM nginx:alpine AS nginx-base
+
+# Install wget for health checks
+RUN apk add --no-cache wget
+
+# Web Server 1
+FROM nginx-base AS web1
+COPY test/nginx/web1.conf /etc/nginx/conf.d/default.conf
+COPY test/nginx/web1.html /usr/share/nginx/html/index.html
+COPY test/nginx/health.html /usr/share/nginx/html/health
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Web Server 2
+FROM nginx-base AS web2
+COPY test/nginx/web2.conf /etc/nginx/conf.d/default.conf
+COPY test/nginx/web2.html /usr/share/nginx/html/index.html
+COPY test/nginx/health.html /usr/share/nginx/html/health
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Web Server 3
+FROM nginx-base AS web3
+COPY test/nginx/web3.conf /etc/nginx/conf.d/default.conf
+COPY test/nginx/web3.html /usr/share/nginx/html/index.html
+COPY test/nginx/health.html /usr/share/nginx/html/health
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Static Content Server
+FROM nginx-base AS static1
+COPY test/nginx/static.conf /etc/nginx/conf.d/default.conf
+COPY test/static /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Dashboard Server
+FROM nginx-base AS dashboard
+COPY test/nginx/dashboard.conf /etc/nginx/conf.d/default.conf
+COPY monitoring /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+# Python base for API servers
+FROM python:3.9-alpine AS python-base
+
+# Install wget for health checks
+RUN apk add --no-cache wget
+
+# API Server 1
+FROM python-base AS api1
+WORKDIR /app
+RUN pip install flask
+COPY test/api/app.py /app/
+ENV SERVER_ID=api1
+EXPOSE 8080
+CMD ["python", "app.py"]
+
+# API Server 2
+FROM python-base AS api2
+WORKDIR /app
+RUN pip install flask
+COPY test/api/app.py /app/
+ENV SERVER_ID=api2
+EXPOSE 8080
+CMD ["python", "app.py"] 

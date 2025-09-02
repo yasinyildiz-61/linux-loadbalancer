@@ -1,0 +1,39 @@
+{
+  "server": "static1",
+  "hostname": "static1",
+  "ip_address": "172.20.0.31",
+  "purpose": "Static file serving",
+  "files": [
+    {
+      "name": "index.html",
+      "type": "HTML",
+      "description": "Main page"
+    },
+    {
+      "name": "style.css",
+      "type": "CSS",
+      "description": "Stylesheet"
+    },
+    {
+      "name": "script.js",
+      "type": "JavaScript",
+      "description": "Client-side script"
+    },
+    {
+      "name": "data.json",
+      "type": "JSON",
+      "description": "This file"
+    }
+  ],
+  "load_balancer_test": {
+    "status": "PASSED",
+    "timestamp": "2024-01-01T00:00:00Z",
+    "description": "Static content serving through load balancer"
+  },
+  "cache_headers": {
+    "css": "1 year",
+    "js": "1 year",
+    "images": "1 year",
+    "html": "no cache"
+  }
+} 
